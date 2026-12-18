@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>DO-FIRST — Daily Life & Expense Manager</title>
+
+    <!-- Google Fonts: Space Grotesk & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css" >
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['"Space Grotesk"', 'sans-serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+    
+</head>
+<body class="antialiased">
+
+    <!-- =========================================================
+         CINEMATIC WELCOME SPLASH ANIMATION
+         ========================================================= -->
+    <div id="welcomeSplash" aria-label="Welcome to DO-FIRST">
+        <div class="splash-emblem-wrap mb-6">
+            <div class="splash-ring"></div>
+            <div class="brand-mark w-20 h-20 rounded-3xl flex items-center justify-center font-display font-bold text-3xl tracking-tight">DF</div>
+        </div>
+        <div class="font-display text-4xl sm:text-5xl font-bold tracking-tight text-theme-primary flex items-center" aria-label="DO-FIRST">
+            <span class="splash-letter" style="animation-delay:0.12s">D</span>
+            <span class="splash-letter" style="animation-delay:0.18s">O</span>
+            <span class="splash-letter" style="animation-delay:0.24s">-</span>
+            <span class="splash-letter" style="animation-delay:0.30s">F</span>
+            <span class="splash-letter" style="animation-delay:0.36s">I</span>
+            <span class="splash-letter" style="animation-delay:0.42s">R</span>
+            <span class="splash-letter" style="animation-delay:0.48s">S</span>
+            <span class="splash-letter" style="animation-delay:0.54s">T</span>
+        </div>
+        <p class="mt-2.5 text-xs sm:text-sm tracking-[0.22em] uppercase text-theme-muted font-medium opacity-0 animate-[letterReveal_0.5s_0.55s_forwards]">
+            Prioritize. Track. Flow.
+        </p>
+        <div class="w-40 h-1 rounded-full bg-chip overflow-hidden mt-7">
+            <div class="splash-progress-fill"></div>
+        </div>
+        <button id="skipSplashBtn" type="button" class="mt-8 px-4 py-2 rounded-full text-xs font-semibold text-theme-muted hover:text-theme-primary bg-chip transition-colors cursor-pointer">
+            Skip
+        </button>
+    </div>
+
+    <!-- Personalized Login Greeting Transition -->
+    <div id="loginGreetingOverlay" aria-hidden="true">
+        <div class="text-center px-6">
+            <div class="brand-mark w-14 h-14 rounded-2xl mx-auto mb-4 flex items-center justify-center font-display font-bold text-xl">DF</div>
+            <h2 id="greetingOverlayText" class="font-display text-3xl sm:text-4xl font-bold text-theme-primary tracking-tight">Welcome</h2>
+            <p class="text-sm text-theme-muted mt-2">Preparing your workspace...</p>
+        </div>
+    </div>
+
+    <!-- Ambient Liquid Morphism Background -->
+    <div class="liquid-canvas" aria-hidden="true">
+        <div class="liquid-orb orb-1"></div>
+        <div class="liquid-orb orb-2"></div>
+        <div class="liquid-orb orb-3"></div>
+        <div class="liquid-grid"></div>
+    </div>
+
+    <!-- =========================================================
+         LOGIN SCREEN
+         ========================================================= -->
+    <div id="loginPage" hidden class="relative z-10 min-h-screen flex items-center justify-center p-4 sm:p-6">
+        <!-- Theme Toggle Corner Button -->
+        <button type="button" data-theme-toggle aria-label="Toggle dark and light theme"
+            class="theme-toggle-btn glass-card fixed top-4 right-4 z-20 w-11 h-11 rounded-full flex items-center justify-center text-theme-primary cursor-pointer">
+            <svg class="icon-moon w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="icon-sun w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+
+        <div class="w-full max-w-md glass-card rounded-3xl p-6 sm:p-9 view-enter">
+            <div class="flex items-center gap-3 mb-7">
+                <div class="brand-mark w-12 h-12 rounded-2xl flex items-center justify-center font-display font-bold text-xl">DF</div>
+                <div>
+                    <div class="font-display font-bold text-2xl leading-none text-theme-primary tracking-tight">DO-FIRST</div>
+                    <div class="text-[11px] uppercase tracking-[0.18em] text-theme-muted font-semibold mt-1">Prioritize. Track. Flow.</div>
+                </div>
+            </div>
+
+            <h1 class="font-display text-2xl sm:text-3xl font-bold text-theme-primary tracking-tight">Welcome back</h1>
+            <p class="text-sm text-theme-muted mt-2 mb-7 leading-relaxed">Enter your name to open your personal daily life & expense dashboard.</p>
+
+            <form id="loginForm" novalidate class="space-y-4">
+                <div>
+                    <label for="username" class="block text-xs font-semibold uppercase tracking-wider text-theme-secondary mb-2">Your Name</label>
+                    <input type="text" id="username" name="username" maxlength="40" autocomplete="name"
+                        placeholder="e.g. Aarav, Priya..."
+                        class="glass-input w-full h-12 px-4 rounded-xl text-sm font-medium">
+                    <p id="loginError" role="alert" aria-live="polite" class="min-h-[18px] mt-1.5 text-xs text-rose-500 font-medium"></p>
+                </div>
+
+                <button type="submit" class="btn-primary w-full h-12 rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer">
+                    <span>Open DO-FIRST</span>
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </button>
+            </form>
+
+            <div class="mt-6 pt-4 border-t border-theme flex items-center justify-between text-[11px] text-theme-muted">
+                <span>Mobile-first • Offline-ready</span>
+                <span>Saved in LocalStorage</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         DASHBOARD SHELL (MOBILE-FIRST -> DESKTOP SIDEBAR)
+         ========================================================= -->
+    <div id="dashboardPage" hidden class="relative z-10 min-h-screen flex flex-col lg:flex-row">
+
+        <!-- Desktop Glass Sidebar (lg+) -->
+        <aside class="hidden lg:flex flex-col w-64 shrink-0 sticky top-0 h-screen p-5 glass-card-strong border-r border-theme">
+            <div class="flex items-center gap-3 px-1 pt-1 pb-8">
+                <div class="brand-mark w-10 h-10 rounded-xl flex items-center justify-center font-display font-bold text-base">DF</div>
+                <div>
+                    <div class="font-display font-bold text-xl leading-none text-theme-primary tracking-tight">DO-FIRST</div>
+                    <div class="text-[10px] uppercase tracking-[0.16em] text-theme-muted font-semibold mt-1">Prioritize. Track.</div>
+                </div>
+            </div>
+
+            <nav aria-label="Main navigation" class="space-y-2 flex-1">
+                <a href="#overview" data-view="overview" class="nav-link active flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+                    Overview
+                </a>
+                <a href="#tasks" data-view="tasks" class="nav-link flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold">
+                    <span class="flex items-center gap-3">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                        My Tasks
+                    </span>
+                    <span id="sidebarTaskBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-chip text-theme-primary">0</span>
+                </a>
+                <a href="#expenses" data-view="expenses" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+                    Expenses
+                </a>
+                <a href="#reports" data-view="reports" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                    Reports
+                </a>
+            </nav>
+
+            <button id="logoutBtn" type="button" class="mt-auto flex items-center gap-3 px-4 py-3 rounded-xl border border-theme text-theme-muted hover:text-rose-500 hover:border-rose-400/40 text-sm font-semibold transition-all cursor-pointer">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                Sign out
+            </button>
+        </aside>
+
+        <!-- Main Column -->
+        <div class="flex-1 flex flex-col min-w-0">
+
+            <!-- Sticky Compact Mobile-First Header -->
+            <header class="sticky top-0 z-30 glass-card-strong border-b border-theme px-4 sm:px-6 lg:px-9 py-3.5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="lg:hidden brand-mark w-9 h-9 rounded-xl flex items-center justify-center font-display font-bold text-sm shrink-0">DF</div>
+                    <div class="min-w-0">
+                        <p id="dateLabel" class="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.14em] text-theme-muted truncate"></p>
+                        <h1 id="welcomeMessage" class="font-display text-lg sm:text-2xl font-bold text-theme-primary tracking-tight truncate">Good morning</h1>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <!-- Theme Switch Toggle -->
+                    <button type="button" data-theme-toggle aria-label="Toggle dark and light theme"
+                        class="theme-toggle-btn glass-card w-11 h-11 rounded-full flex items-center justify-center text-theme-primary cursor-pointer">
+                        <svg class="icon-moon w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                        <svg class="icon-sun w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                    </button>
+
+                    <!-- Mobile Sign Out -->
+                    <button id="logoutBtnMobile" type="button" aria-label="Sign out"
+                        class="lg:hidden glass-card w-11 h-11 rounded-full flex items-center justify-center text-theme-muted hover:text-rose-500 cursor-pointer">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    </button>
+
+                    <!-- User Avatar -->
+                    <div id="profileAvatar" class="brand-mark w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center font-display font-bold text-sm sm:text-base select-none">D</div>
+                </div>
+            </header>
+
+            <!-- Main Scrollable Content -->
+            <main class="w-full max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-9 pt-5 mobile-dock-offset">
+
+                <!-- =================================================
+                     VIEW 1: OVERVIEW
+                     ================================================= -->
+                <section id="overviewView" class="dashboard-view view-enter space-y-5">
+                    <!-- 8-Card Financial KPI Grid -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4" aria-label="Financial overview">
+                        <article class="glass-card glass-card-hover rounded-2xl p-4">
+                            <p class="text-[11px] font-medium text-theme-muted">Total Income</p>
+                            <strong id="totalIncome" class="kpi-value block text-lg sm:text-xl font-bold text-theme-primary mt-1 truncate">₹0.00</strong>
+                        </article>
+                        <article class="glass-card glass-card-hover rounded-2xl p-4">
+                            <p class="text-[11px] font-medium text-theme-muted">Total Expenses</p>
+                            <strong id="totalExpenses" class="kpi-value block text-lg sm:text-xl font-bold text-theme-primary mt-1 truncate">₹0.00</strong>
+                        </article>
+                        <article class="glass-card glass-card-hover rounded-2xl p-4">
+                            <p class="text-[11px] font-medium text-theme-muted">Amount Saved</p>
+                            <strong id="amountSaved" class="kpi-value block text-lg sm:text-xl font-bold text-theme-primary mt-1 truncate">₹0.00</strong>
+                        </article>
+                        <article class="glass-card glass-card-hover rounded-2xl p-4">
+                            <p class="text-[11px] font-medium text-theme-muted">Remaining Balance</p>
+                            <strong id="remainingBalance" class="kpi-value block text-lg sm:text-xl font-bold text-theme-primary mt-1 truncate">₹0.00</strong>
+                        </article>
+                        <article class="glass-card glass-card-hover rounded-2xl p-4">
+                            <p class="text-[11px] font-medium text-theme-muted">Food</p>
+                            <strong id="foodTotal" class="kpi-value block text-base sm:text-lg font-bold text-theme-primary mt-1 truncate">₹0.00</strong>
+                        </article>
+                        <article class="glass-card glass-card-hover rounded-2xl p-4">
+                            <p class="text-[11px] font-medium text-theme-muted">Snacks</p>
+                            <strong id="snacksTotal" class="kpi-value block text-base sm:text-lg font-bold text-theme-primary mt-1 truncate">₹0.00</strong>
+                        </article>
+                        <article class="glass-card glass-card-hover rounded-2xl p-4">
+                            <p class="text-[11px] font-medium text-theme-muted">Daily Spending</p>
+                            <strong id="dailySpending" class="kpi-value block text-base sm:text-lg font-bold text-theme-primary mt-1 truncate">₹0.00</strong>
+                        </article>
+                        <article class="glass-card glass-card-hover rounded-2xl p-4">
+                            <p class="text-[11px] font-medium text-theme-muted">Monthly Spending</p>
+                            <strong id="monthlySpending" class="kpi-value block text-base sm:text-lg font-bold text-theme-primary mt-1 truncate">₹0.00</strong>
+                        </article>
+                    </div>
+
+                    <!-- Today's Priorities & SVG Focus Ring -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                        <article class="lg:col-span-7 glass-card rounded-3xl p-5 sm:p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-theme-muted">Do First</span>
+                                    <h2 class="font-display text-xl font-bold text-theme-primary">Today's Priorities</h2>
+                                </div>
+                                <button type="button" data-jump="tasks" class="text-xs font-semibold text-theme-secondary hover:underline cursor-pointer">View all →</button>
+                            </div>
+
+                            <form id="quickTaskForm" class="flex gap-2 mb-4">
+                                <input type="text" id="quickTaskInput" maxlength="80" placeholder="Add a priority task..." class="glass-input flex-1 h-11 px-4 rounded-xl text-sm">
+                                <button type="submit" class="btn-primary h-11 px-4 rounded-xl text-sm shrink-0 cursor-pointer">+ Add</button>
+                            </form>
+
+                            <div id="overviewTaskList" class="space-y-2.5 max-h-[300px] overflow-y-auto pr-1"></div>
+                        </article>
+
+                        <article class="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-6 flex flex-col items-center justify-between text-center">
+                            <div class="w-full text-left">
+                                <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-theme-muted">Focus</span>
+                                <h2 class="font-display text-xl font-bold text-theme-primary">Daily Progress</h2>
+                            </div>
+
+                            <div class="relative w-44 h-44 my-4 flex items-center justify-center">
+                                <svg class="w-full h-full -rotate-90" viewBox="0 0 140 140">
+                                    <circle cx="70" cy="70" r="56" stroke="var(--ring-track)" stroke-width="12" fill="none" />
+                                    <circle id="focusRingCircle" cx="70" cy="70" r="56" stroke="var(--accent-primary)" stroke-width="12" stroke-linecap="round" fill="none"
+                                        stroke-dasharray="351.86" stroke-dashoffset="351.86"
+                                        style="transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;" />
+                                </svg>
+                                <div class="absolute text-center">
+                                    <div id="focusPercent" class="font-display text-4xl font-bold text-theme-primary leading-none">0%</div>
+                                    <div id="focusCountLabel" class="text-[11px] text-theme-muted mt-1.5">0 of 0 done</div>
+                                </div>
+                            </div>
+
+                            <p id="focusMotivation" class="text-xs text-theme-muted">Add or complete a task to build momentum.</p>
+                        </article>
+                    </div>
+                </section>
+
+                <!-- =================================================
+                     VIEW 2: MY TASKS
+                     ================================================= -->
+                <section id="tasksView" hidden class="dashboard-view space-y-5">
+                    <div class="glass-card rounded-3xl p-5 sm:p-6">
+                        <div class="flex items-center justify-between gap-3 mb-4">
+                            <div>
+                                <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-theme-muted">Effortless To-Do</span>
+                                <h2 class="font-display text-2xl font-bold text-theme-primary">My Tasks</h2>
+                            </div>
+                            <div class="text-xs font-semibold text-theme-muted">
+                                <span id="tasksDoneCount" class="font-display text-theme-primary">0</span> / <span id="tasksTotalCount">0</span> done
+                            </div>
+                        </div>
+
+                        <form id="fullTaskForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mb-5">
+                            <input type="text" id="taskTitleInput" maxlength="90" required placeholder="What needs to be done first?" class="glass-input sm:col-span-6 h-11 px-4 rounded-xl text-sm">
+                            <input type="text" id="taskTimeInput" maxlength="24" placeholder="Time / Tag" class="glass-input sm:col-span-2 h-11 px-3 rounded-xl text-sm">
+                            <select id="taskPriorityInput" class="glass-input sm:col-span-2 h-11 px-3 rounded-xl text-sm">
+                                <option value="High">High</option>
+                                <option value="Medium" selected>Medium</option>
+                                <option value="Low">Low</option>
+                            </select>
+                            <button type="submit" class="btn-primary sm:col-span-2 h-11 rounded-xl text-sm cursor-pointer">Add Task</button>
+                        </form>
+
+                        <div class="flex flex-wrap gap-2 mb-5" id="taskFilters">
+                            <button type="button" data-filter="all" class="task-filter-btn px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-all">All</button>
+                            <button type="button" data-filter="active" class="task-filter-btn px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-all">Active</button>
+                            <button type="button" data-filter="completed" class="task-filter-btn px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-all">Completed</button>
+                        </div>
+
+                        <div id="fullTaskList" class="space-y-2.5"></div>
+                    </div>
+                </section>
+
+                <!-- =================================================
+                     VIEW 3: EXPENSES
+                     ================================================= -->
+                <section id="expensesView" hidden class="dashboard-view space-y-5">
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                        <article class="glass-card rounded-2xl p-4"><p class="text-[11px] text-theme-muted">Income</p><strong id="expenseIncome" class="kpi-value block text-lg sm:text-xl font-bold text-theme-primary mt-1">₹0.00</strong></article>
+                        <article class="glass-card rounded-2xl p-4"><p class="text-[11px] text-theme-muted">Spent</p><strong id="expenseSpent" class="kpi-value block text-lg sm:text-xl font-bold text-theme-primary mt-1">₹0.00</strong></article>
+                        <article class="glass-card rounded-2xl p-4"><p class="text-[11px] text-theme-muted">Saved</p><strong id="expenseSaved" class="kpi-value block text-lg sm:text-xl font-bold text-theme-primary mt-1">₹0.00</strong></article>
+                        <article class="glass-card rounded-2xl p-4"><p class="text-[11px] text-theme-muted">Remaining</p><strong id="expenseRemaining" class="kpi-value block text-lg sm:text-xl font-bold text-theme-primary mt-1">₹0.00</strong></article>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                        <form id="expenseForm" class="lg:col-span-4 glass-card rounded-3xl p-5 sm:p-6 space-y-3.5 self-start">
+                            <div>
+                                <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-theme-muted">Money Entry</span>
+                                <h3 class="font-display text-xl font-bold text-theme-primary">Track Expense / Income</h3>
+                            </div>
+                            <div>
+                                <label for="entryType" class="block text-xs font-semibold text-theme-secondary mb-1.5">Entry Type</label>
+                                <select id="entryType" class="glass-input w-full h-11 px-3 rounded-xl text-sm">
+                                    <option value="income">Income (+)</option>
+                                    <option value="saving">Saving (+)</option>
+                                    <option value="expense" selected>Expense (−)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="expenseCategory" class="block text-xs font-semibold text-theme-secondary mb-1.5">Category</label>
+                                <select id="expenseCategory" class="glass-input w-full h-11 px-3 rounded-xl text-sm">
+                                    <option value="food">Food</option>
+                                    <option value="snacks">Snacks</option>
+                                    <option value="travel">Travel</option>
+                                    <option value="college">College</option>
+                                    <option value="shopping">Shopping</option>
+                                    <option value="entertainment">Entertainment</option>
+                                    <option value="bills">Bills</option>
+                                    <option value="medical">Medical</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="entryAmount" class="block text-xs font-semibold text-theme-secondary mb-1.5">Amount (₹)</label>
+                                <input type="number" id="entryAmount" min="0.01" step="0.01" placeholder="0.00" required class="glass-input w-full h-11 px-4 rounded-xl text-sm font-display">
+                            </div>
+                            <div>
+                                <label for="entryNote" class="block text-xs font-semibold text-theme-secondary mb-1.5">Note (Optional)</label>
+                                <input type="text" id="entryNote" maxlength="60" placeholder="Optional note" class="glass-input w-full h-11 px-4 rounded-xl text-sm">
+                            </div>
+                            <button type="submit" class="btn-primary w-full h-11 rounded-xl text-sm cursor-pointer">Save Entry</button>
+                        </form>
+
+                        <div class="lg:col-span-8 glass-card rounded-3xl p-5 sm:p-6">
+                            <h3 class="font-display text-xl font-bold text-theme-primary mb-4">Category Breakdown</h3>
+                            <div id="categoryBreakdownGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+                        </div>
+                    </div>
+
+                    <article class="glass-card rounded-3xl p-5 sm:p-6">
+                        <h3 class="font-display text-xl font-bold text-theme-primary mb-4">Recent Entries</h3>
+                        <div id="entryList" class="divide-y divide-[var(--divider)] max-h-[380px] overflow-y-auto pr-1"></div>
+                    </article>
+                </section>
+
+                <!-- =================================================
+                     VIEW 4: REPORTS
+                     ================================================= -->
+                <section id="reportsView" hidden class="dashboard-view space-y-5">
+                    <div class="glass-card rounded-3xl p-5 sm:p-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                            <div>
+                                <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-theme-muted">Analytics</span>
+                                <h2 class="font-display text-2xl font-bold text-theme-primary">Financial Report</h2>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" id="exportCsvBtn" class="glass-card px-4 py-2 rounded-xl text-xs font-semibold text-theme-primary cursor-pointer hover:opacity-80">Export CSV</button>
+                                <button type="button" id="exportJsonBtn" class="btn-primary px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Export JSON</button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                            <div class="p-4 rounded-2xl bg-chip"><p class="text-[11px] text-theme-muted">Income</p><strong id="reportIncome" class="kpi-value block text-lg font-bold text-theme-primary mt-1">₹0.00</strong></div>
+                            <div class="p-4 rounded-2xl bg-chip"><p class="text-[11px] text-theme-muted">Spent</p><strong id="reportSpent" class="kpi-value block text-lg font-bold text-theme-primary mt-1">₹0.00</strong></div>
+                            <div class="p-4 rounded-2xl bg-chip"><p class="text-[11px] text-theme-muted">Saved</p><strong id="reportSaved" class="kpi-value block text-lg font-bold text-theme-primary mt-1">₹0.00</strong></div>
+                            <div class="p-4 rounded-2xl bg-chip"><p class="text-[11px] text-theme-muted">Remaining</p><strong id="reportRemaining" class="kpi-value block text-lg font-bold text-theme-primary mt-1">₹0.00</strong></div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                        <article class="glass-card rounded-3xl p-5 sm:p-6">
+                            <h3 class="font-display text-lg font-bold text-theme-primary mb-4">Income vs Expense vs Saving</h3>
+                            <div class="relative h-64"><canvas id="comparisonChart"></canvas></div>
+                        </article>
+                        <article class="glass-card rounded-3xl p-5 sm:p-6">
+                            <h3 class="font-display text-lg font-bold text-theme-primary mb-4">Category Breakdown</h3>
+                            <div class="relative h-64 flex items-center justify-center"><canvas id="categoryDonutChart"></canvas></div>
+                        </article>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- Mobile Floating Glass Bottom Navigation Dock -->
+        <nav aria-label="Mobile navigation" class="lg:hidden fixed bottom-3 left-3 right-3 z-40 glass-card-strong rounded-2xl px-2 pt-2 pb-safe flex items-center justify-around">
+            <a href="#overview" data-view="overview" class="nav-link active flex flex-col items-center gap-1 min-w-[64px] py-2 px-3 rounded-xl text-[10px] font-semibold">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+                Overview
+            </a>
+            <a href="#tasks" data-view="tasks" class="nav-link flex flex-col items-center gap-1 min-w-[64px] py-2 px-3 rounded-xl text-[10px] font-semibold">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                Tasks
+            </a>
+            <a href="#expenses" data-view="expenses" class="nav-link flex flex-col items-center gap-1 min-w-[64px] py-2 px-3 rounded-xl text-[10px] font-semibold">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+                Expenses
+            </a>
+            <a href="#reports" data-view="reports" class="nav-link flex flex-col items-center gap-1 min-w-[64px] py-2 px-3 rounded-xl text-[10px] font-semibold">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                Reports
+            </a>
+        </nav>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" aria-live="polite" class="fixed bottom-24 lg:bottom-6 right-4 z-[80] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- =========================================================
+         APPLICATION JAVASCRIPT
+         ========================================================= -->
+    <script src="script.js"></script>
+</body>
+</html>
